@@ -7,6 +7,7 @@ export const ROUTES = {
   LOGIN: "/login",
   REGISTER: "/register",
   FORGOT_PASSWORD: "/forgot-password",
+  RESET_PASSWORD: "/reset-password",
   // Dashboard
   DASHBOARD: "/dashboard",
   ROUTINES: "/dashboard/routines",
@@ -19,43 +20,13 @@ export type Route = (typeof ROUTES)[keyof typeof ROUTES];
 
 // ─── Query Key Factory ────────────────────────────────────────────────────────
 // Used for cache invalidation with React Query / SWR if added later.
-
-export const QUERY_KEYS = {
-  user: ["user"] as const,
-  routines: {
-    all: ["routines"] as const,
-    byId: (id: string) => ["routines", id] as const,
-    byDate: (date: string) => ["routines", "date", date] as const,
-  },
-  tasks: {
-    all: ["tasks"] as const,
-    byRoutineId: (routineId: string) =>
-      ["tasks", "routine", routineId] as const,
-    byDate: (date: string) => ["tasks", "date", date] as const,
-  },
-  analytics: {
-    all: ["analytics"] as const,
-    weekly: ["analytics", "weekly"] as const,
-    monthly: ["analytics", "monthly"] as const,
-  },
-} as const;
+// Removed QUERY_KEYS as it is unused currently
 
 // ─── Pagination Defaults ──────────────────────────────────────────────────────
-
-export const PAGINATION = {
-  DEFAULT_PAGE: 1,
-  DEFAULT_PAGE_SIZE: 20,
-  MAX_PAGE_SIZE: 100,
-} as const;
+// Removed PAGINATION as it is unused currently
 
 // ─── Date / Time ──────────────────────────────────────────────────────────────
-
-export const DATE_FORMAT = {
-  DISPLAY: "MMMM d, yyyy",
-  SHORT: "MMM d",
-  ISO: "yyyy-MM-dd",
-  TIME: "h:mm a",
-} as const;
+// Removed DATE_FORMAT as it is unused currently
 
 // ─── Limits ───────────────────────────────────────────────────────────────────
 

@@ -4,7 +4,7 @@ import { ROUTES } from "@/lib/constants";
 
 // ─── Protected route prefixes ─────────────────────────────────────────────────
 const PROTECTED_PREFIXES = ["/dashboard"];
-const AUTH_ROUTES = [ROUTES.LOGIN, ROUTES.REGISTER];
+const AUTH_ROUTES = [ROUTES.LOGIN, ROUTES.REGISTER, ROUTES.FORGOT_PASSWORD, ROUTES.RESET_PASSWORD];
 
 /**
  * Next.js Proxy (formerly Middleware) — runs on every matched request.
@@ -14,7 +14,7 @@ const AUTH_ROUTES = [ROUTES.LOGIN, ROUTES.REGISTER];
  * 2. Redirect unauthenticated users away from protected routes.
  * 3. Redirect authenticated users away from auth routes (login/register).
  */
-export async function proxy(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Refresh session and get current user

@@ -24,7 +24,7 @@ export function SidebarNavItem({ item, collapsed, onSelect }: NavItemProps) {
 
   return (
     <Link
-      href={item.href as any}
+      href={item.href}
       onClick={onSelect}
       aria-current={isActive ? "page" : undefined}
       className={cn(

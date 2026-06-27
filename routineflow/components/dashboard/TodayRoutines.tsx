@@ -1,6 +1,6 @@
 import { CalendarDays } from "lucide-react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { TodayRoutine } from "@/types";
 import { TodayRoutineCard, TodayRoutineCardSkeleton } from "./TodayRoutineCard";
 import { Button } from "@/components/ui/button";
@@ -17,6 +17,7 @@ interface TodayRoutinesProps {
  * Renders an empty state if the user has no routines yet.
  */
 export function TodayRoutines({ routines }: TodayRoutinesProps) {
+  const shouldReduceMotion = useReducedMotion();
   const today = formatDate(new Date(), {
     weekday: "long",
     month: "long",
@@ -39,7 +40,7 @@ export function TodayRoutines({ routines }: TodayRoutinesProps) {
         </div>
 
         <Link
-          href={ROUTES.ROUTINES as any}
+          href={ROUTES.ROUTINES}
           className="text-xs text-primary hover:underline font-medium"
         >
           Manage routines →
@@ -63,7 +64,7 @@ export function TodayRoutines({ routines }: TodayRoutinesProps) {
             <motion.div
               key={routine.id}
               variants={{
-                hidden: { opacity: 0, x: -8 },
+                hidden: { opacity: 0, x: shouldReduceMotion ? 0 : -8 },
                 visible: { opacity: 1, x: 0, transition: { duration: 0.3 } },
               }}
             >
@@ -90,7 +91,7 @@ function EmptyRoutinesState() {
           Create your first routine to start tracking your daily habits and building consistency.
         </p>
       </div>
-      <Button size="sm" render={<Link href={ROUTES.ROUTINES as any} />} id="create-first-routine-btn">
+      <Button size="sm" render={<Link href={ROUTES.ROUTINES} />} id="create-first-routine-btn">
         Create your first routine
       </Button>
     </div>

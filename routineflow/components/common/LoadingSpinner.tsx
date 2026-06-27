@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface LoadingSpinnerProps {
@@ -27,6 +27,8 @@ export function LoadingSpinner({
   className,
   label = "Loading…",
 }: LoadingSpinnerProps) {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div
       role="status"
@@ -38,7 +40,7 @@ export function LoadingSpinner({
           "rounded-full border-2 border-muted border-t-primary",
           sizeMap[size]
         )}
-        animate={{ rotate: 360 }}
+        animate={{ rotate: shouldReduceMotion ? 0 : 360 }}
         transition={{
           duration: 0.8,
           repeat: Infinity,

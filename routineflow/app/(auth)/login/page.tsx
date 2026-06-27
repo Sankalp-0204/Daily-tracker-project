@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { siteConfig } from "@/config/site";
 
-export const dynamic = "force-dynamic";
+
 
 export const metadata: Metadata = {
   title: "Sign In",
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 export default function LoginPage() {
   return (
     <AuthCard>
-      <LoginForm />
+      <Suspense fallback={<div className="h-40 flex items-center justify-center">Loading...</div>}>
+        <LoginForm />
+      </Suspense>
     </AuthCard>
   );
 }

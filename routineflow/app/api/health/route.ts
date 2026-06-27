@@ -11,8 +11,10 @@ export async function GET() {
       status: "ok",
       app: siteConfig.name,
       timestamp: new Date().toISOString(),
-      version: process.env.npm_package_version ?? "0.1.0",
-      environment: process.env.NODE_ENV,
+      ...(process.env.NODE_ENV !== "production" && {
+        version: process.env.npm_package_version ?? "0.1.0",
+        environment: process.env.NODE_ENV,
+      }),
     },
     { status: 200 }
   );

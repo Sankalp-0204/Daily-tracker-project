@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
  */
 export function ThemeToggle() {
   const { isDark, toggleTheme, resolvedTheme } = useTheme();
+  const shouldReduceMotion = useReducedMotion();
 
   return (
     <Tooltip>
@@ -33,9 +34,9 @@ export function ThemeToggle() {
             {isDark ? (
               <motion.span
                 key="moon"
-                initial={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                initial={{ rotate: shouldReduceMotion ? 0 : -90, opacity: 0, scale: shouldReduceMotion ? 1 : 0.6 }}
                 animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                exit={{ rotate: shouldReduceMotion ? 0 : 90, opacity: 0, scale: shouldReduceMotion ? 1 : 0.6 }}
                 transition={{ duration: 0.2 }}
                 className="absolute"
               >
@@ -44,9 +45,9 @@ export function ThemeToggle() {
             ) : (
               <motion.span
                 key="sun"
-                initial={{ rotate: 90, opacity: 0, scale: 0.6 }}
+                initial={{ rotate: shouldReduceMotion ? 0 : 90, opacity: 0, scale: shouldReduceMotion ? 1 : 0.6 }}
                 animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                exit={{ rotate: -90, opacity: 0, scale: 0.6 }}
+                exit={{ rotate: shouldReduceMotion ? 0 : -90, opacity: 0, scale: shouldReduceMotion ? 1 : 0.6 }}
                 className="absolute"
               >
                 <Sun className="h-4 w-4" />

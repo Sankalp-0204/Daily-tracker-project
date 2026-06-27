@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 
 import { loginSchema, type LoginFormData } from "@/lib/validations";
@@ -31,6 +31,7 @@ import { Input } from "@/components/ui/input";
 export function LoginForm() {
   const supabase = useSupabase();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -62,7 +63,8 @@ export function LoginForm() {
       return;
     }
 
-    router.push(ROUTES.DASHBOARD);
+    const redirectTo = searchParams.get("redirectTo");
+    router.push(redirectTo ? redirectTo : ROUTES.DASHBOARD);
     router.refresh();
   }
 
@@ -112,7 +114,7 @@ export function LoginForm() {
                 <div className="flex items-center justify-between">
                   <FormLabel>Password</FormLabel>
                   <Link
-                    href="#"
+                    href={ROUTES.FORGOT_PASSWORD}
                     className="text-xs text-primary hover:underline"
                     tabIndex={-1}
                   >

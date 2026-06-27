@@ -39,7 +39,7 @@ export default async function DashboardPage() {
   }
 
   // Fetch today's data
-  const { data: todayRoutines, error } = await getTodayRoutines(supabase);
+  const { data: todayRoutines, error } = await getTodayRoutines(supabase, user.id);
   const routines = todayRoutines ?? [];
   const stats = deriveDashboardStats(routines);
 
@@ -60,7 +60,7 @@ export default async function DashboardPage() {
         title={`Good day, ${firstName} 👋`}
         description={`${todayLabel} · Here's your routine overview.`}
       >
-        <Button size="sm" render={<Link href={ROUTES.ROUTINES as any} />} id="dashboard-new-routine-btn">
+        <Button size="sm" render={<Link href={ROUTES.ROUTINES} />} id="dashboard-new-routine-btn">
           + New Routine
         </Button>
       </PageHeader>

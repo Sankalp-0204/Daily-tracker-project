@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { AuthCard } from "@/components/auth/AuthCard";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 import { siteConfig } from "@/config/site";
 
-export const dynamic = "force-dynamic";
+
 
 export const metadata: Metadata = {
   title: "Create Account",
@@ -13,7 +14,9 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthCard>
-      <RegisterForm />
+      <Suspense fallback={<div className="h-40 flex items-center justify-center">Loading...</div>}>
+        <RegisterForm />
+      </Suspense>
     </AuthCard>
   );
 }

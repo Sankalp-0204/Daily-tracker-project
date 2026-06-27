@@ -81,14 +81,14 @@ export function UserMenu() {
         <DropdownMenuGroup>
           <DropdownMenuItem
             id="user-menu-profile"
-            onClick={() => router.push("/dashboard/profile" as any)}
+            onClick={() => router.push("/dashboard/profile")}
           >
             <User className="mr-2 h-4 w-4" />
             Profile
           </DropdownMenuItem>
           <DropdownMenuItem
             id="user-menu-settings"
-            onClick={() => router.push(ROUTES.SETTINGS as any)}
+            onClick={() => router.push(ROUTES.SETTINGS)}
           >
             <Settings className="mr-2 h-4 w-4" />
             Settings

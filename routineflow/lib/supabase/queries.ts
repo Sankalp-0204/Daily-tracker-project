@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Profile, Routine, TodayRoutine, ApiResponse } from "@/types";
+import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task } from "@/types";
 
 // ─── Type alias for the typed Supabase client ──────────────────────────────────
 type TypedClient = SupabaseClient<Database>;
@@ -63,13 +63,18 @@ export async function getUserRoutines(
  * Returns enriched TodayRoutine objects with per-task completed flags.
  */
 export async function getTodayRoutines(
-  supabase: TypedClient
+  supabase: TypedClient,
+  userId?: string
 ): Promise<ApiResponse<TodayRoutine[]>> {
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  let activeUserId = userId;
 
-  if (!user) return { data: null, error: { message: "Not authenticated" } };
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
 
   const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
 
@@ -83,7 +88,7 @@ export async function getTodayRoutines(
         completions (id, date)
       )
     `)
-    .eq("user_id", user.id)
+    .eq("user_id", activeUserId)
     .eq("is_active", true)
     .order("sort_order", { ascending: true });
 
@@ -91,25 +96,30 @@ export async function getTodayRoutines(
     return { data: null, error: { message: routinesError.message } };
   }
 
+  type RoutineJoin = Routine & {
+    tasks: Array<Task & {
+      completions: Array<{ id: string; date: string }>;
+    }>;
+  };
+
   // Shape into TodayRoutine enriched type
-  const todayRoutines: TodayRoutine[] = (routinesData ?? []).map((r) => {
-    const routine = r as any;
-    const tasks = (routine.tasks ?? []).map((task: any) => {
-      const completions = (task.completions as Array<{ id: string; date: string }>) ?? [];
-      const completed = completions.some((c) => c.date === today);
-      return { ...task, completed } as TodayRoutine["tasks"][number];
+  const todayRoutines: TodayRoutine[] = ((routinesData as unknown as RoutineJoin[]) ?? []).map((routine) => {
+    const tasks = (routine.tasks ?? []).map((task) => {
+      const completions = task.completions ?? [];
+      const completed = completions.some((c: { id: string; date: string }) => c.date === today);
+      return { ...task, completed };
     });
 
     const totalTasks = tasks.length;
-    const completedTasks = tasks.filter((t: any) => t.completed).length;
+    const completedTasks = tasks.filter((t) => t.completed).length;
     const completionRate =
       totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-    const { tasks: _tasks, ...routineBase } = routine as typeof routine & { tasks: unknown };
+    const { tasks: _tasks, ...routineBase } = routine;
     void _tasks;
 
     return {
-      ...(routineBase as Omit<typeof routine, "tasks">),
+      ...routineBase,
       tasks,
       totalTasks,
       completedTasks,

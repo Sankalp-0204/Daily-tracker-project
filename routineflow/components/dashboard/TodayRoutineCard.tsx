@@ -42,7 +42,7 @@ export function TodayRoutineCard({ routine }: TodayRoutineCardProps) {
             aria-valuemax={100}
             aria-label={`${completionRate}% complete`}
           >
-            {tasks.map((task, i) => (
+            {tasks.map((task) => (
               <div
                 key={task.id}
                 className={cn(

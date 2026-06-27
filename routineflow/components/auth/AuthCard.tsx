@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/config/site";
+import { AppLogo } from "@/components/common/AppLogo";
 
 interface AuthCardProps {
   children: React.ReactNode;
@@ -24,17 +25,7 @@ export function AuthCard({ children, className }: AuthCardProps) {
           <div className="flex items-center gap-3">
             {/* Logo mark */}
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 backdrop-blur-sm">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-5 w-5 text-white"
-                aria-hidden="true"
-              >
-                <path
-                  d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"
-                  fill="currentColor"
-                />
-              </svg>
+              <AppLogo className="h-5 w-5 text-white" />
             </div>
             <div>
               <p className="text-xs font-medium text-white/70">Welcome to</p>
