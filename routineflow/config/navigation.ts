@@ -51,6 +51,12 @@ export const dashboardNav: NavSection[] = [
         description: "Daily habit tracking",
       },
       {
+        label: "History",
+        href: "/dashboard/history",
+        icon: CalendarDays,
+        description: "Your daily timeline",
+      },
+      {
         label: "Analytics",
         href: "/dashboard/analytics",
         icon: BarChart3,

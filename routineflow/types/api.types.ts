@@ -62,3 +62,28 @@ export interface FilterParams {
 export type LoadingState = "idle" | "loading" | "success" | "error";
 
 export type Theme = "light" | "dark" | "system";
+
+// ─── History & Calendar Types ──────────────────────────────────────────────────
+
+export interface HistoryDayStats {
+  date: string; // YYYY-MM-DD
+  totalExpected: number;
+  completedCount: number;
+  missedCount: number;
+  completionRate: number; // 0-100
+  isFuture: boolean;
+  isToday: boolean;
+  hasJournal: boolean; // Placeholder
+}
+
+export interface TimelineEvent {
+  id: string;
+  time: string; // HH:mm AM/PM or "Completed"
+  timestamp: string; // ISO string for sorting
+  habitId: string;
+  title: string;
+  icon: string;
+  color: string;
+  category: string;
+  isCompleted: boolean;
+}

@@ -84,7 +84,11 @@ export async function archiveHabit(
 ): Promise<ApiResponse<Habit>> {
   const { data, error } = await (supabase as any)
     .from("habits")
-    .update({ is_archived: true, is_active: false } as TablesUpdate<"habits">)
+    .update({ 
+      is_archived: true, 
+      is_active: false,
+      archived_at: new Date().toISOString()
+    } as TablesUpdate<"habits">)
     .eq("id", id)
     .eq("user_id", userId)
     .select()
@@ -101,7 +105,11 @@ export async function restoreHabit(
 ): Promise<ApiResponse<Habit>> {
   const { data, error } = await (supabase as any)
     .from("habits")
-    .update({ is_archived: false, is_active: true } as TablesUpdate<"habits">)
+    .update({ 
+      is_archived: false, 
+      is_active: true,
+      archived_at: null 
+    } as TablesUpdate<"habits">)
     .eq("id", id)
     .eq("user_id", userId)
     .select()

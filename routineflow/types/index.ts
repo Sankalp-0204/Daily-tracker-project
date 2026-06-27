@@ -38,6 +38,9 @@ export type {
   ApiError,
   PaginatedResponse,
   PaginationMeta,
+  // History & Calendar
+  HistoryDayStats,
+  TimelineEvent,
   // Shared entities
   ID,
   Timestamp,

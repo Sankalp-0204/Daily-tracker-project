@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task, Habit, TodayHabit } from "@/types";
+import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task, Habit, HabitCompletion, TodayHabit } from "@/types";
 
 // ─── Type alias for the typed Supabase client ──────────────────────────────────
 type TypedClient = SupabaseClient<Database>;
@@ -329,3 +329,65 @@ export function deriveDashboardHabitStats(
     todayHabitCompletionRate,
   };
 }
+
+// ─── History & Calendar ────────────────────────────────────────────────────────
+
+/**
+ * Fetches ALL habits for the user (both active and archived) for historical calculations.
+ */
+export async function getAllUserHabits(
+  supabase: TypedClient,
+  userId?: string
+): Promise<ApiResponse<Habit[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("habits")
+    .select("*")
+    .eq("user_id", activeUserId)
+    .order("created_at", { ascending: true });
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+
+/**
+ * Fetches habit completions for a specific date range.
+ * startDate and endDate should be strings in YYYY-MM-DD format.
+ */
+export async function getHabitCompletionsByDateRange(
+  supabase: TypedClient,
+  startDate: string,
+  endDate: string,
+  userId?: string
+): Promise<ApiResponse<HabitCompletion[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("habit_completions")
+    .select("*")
+    .eq("user_id", activeUserId)
+    .gte("date", startDate)
+    .lte("date", endDate)
+    .order("completed_at", { ascending: true });
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+

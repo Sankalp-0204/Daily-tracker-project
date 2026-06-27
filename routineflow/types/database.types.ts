@@ -182,6 +182,8 @@ export interface Database {
           reminder_time: string | null;
           is_active: boolean;
           is_archived: boolean;
+          archived_at: string | null;
+          deleted_at: string | null;
           sort_order: number;
           created_at: string;
           updated_at: string;
@@ -199,6 +201,8 @@ export interface Database {
           reminder_time?: string | null;
           is_active?: boolean;
           is_archived?: boolean;
+          archived_at?: string | null;
+          deleted_at?: string | null;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
@@ -216,6 +220,8 @@ export interface Database {
           reminder_time?: string | null;
           is_active?: boolean;
           is_archived?: boolean;
+          archived_at?: string | null;
+          deleted_at?: string | null;
           sort_order?: number;
           created_at?: string;
           updated_at?: string;
