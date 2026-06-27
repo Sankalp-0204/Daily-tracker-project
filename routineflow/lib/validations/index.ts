@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LIMITS } from "@/lib/constants";
+import { LIMITS, HABIT_CATEGORIES } from "@/lib/constants";
 
 // ─── Auth Schemas ──────────────────────────────────────────────────────────────
 
@@ -94,6 +94,79 @@ export const taskSchema = z.object({
   order: z.number().int().min(0).default(0),
 });
 
+// ─── Habit Goal Schema ─────────────────────────────────────────────────────────
+
+/**
+ * Validates the structured habit goal object.
+ * - binary: target should be 1, but we don't enforce it — the DB default handles it.
+ * - count / duration: target can be 1–10,000.
+ */
+export const habitGoalSchema = z.object({
+  target: z.coerce
+    .number()
+    .int("Target must be a whole number")
+    .min(1, "Target must be at least 1")
+    .max(10000, "Target cannot exceed 10,000"),
+  unit: z
+    .string()
+    .min(1, "Unit is required")
+    .max(30, "Unit must be 30 characters or fewer")
+    .trim(),
+  type: z.enum(["binary", "count", "duration"]),
+});
+
+// ─── Habit Schema ──────────────────────────────────────────────────────────────
+
+const [firstCategory, ...restCategories] = HABIT_CATEGORIES;
+
+export const habitSchema = z.object({
+  title: z
+    .string()
+    .min(1, "Habit name is required")
+    .max(
+      LIMITS.MAX_HABIT_TITLE_LENGTH,
+      `Name must be less than ${LIMITS.MAX_HABIT_TITLE_LENGTH} characters`
+    )
+    .trim(),
+  description: z
+    .string()
+    .max(500, "Description must be less than 500 characters")
+    .trim()
+    .optional(),
+  icon: z.string().min(1, "Please select an icon"),
+  color: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "Must be a valid hex color"),
+  category: z.enum([firstCategory, ...restCategories]),
+  priority: z.enum(["low", "medium", "high"]),
+  goal: habitGoalSchema,
+  /** HH:MM format; optional. Stored for display; notifications deferred. */
+  reminder_time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):([0-5]\d)$/, "Must be a valid time (HH:MM)")
+    .nullable()
+    .optional(),
+});
+
+// ─── Habit Completion Schema ───────────────────────────────────────────────────
+
+export const habitCompletionSchema = z.object({
+  habit_id: z.string().uuid("Invalid habit ID"),
+  /** New count value. Pass 0 to delete the completion record for that day. */
+  count: z.coerce
+    .number()
+    .int()
+    .min(0, "Count cannot be negative")
+    .max(10000, "Count is unreasonably large"),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+  notes: z
+    .string()
+    .max(500, "Notes must be less than 500 characters")
+    .optional(),
+});
+
 // ─── Inferred Types ────────────────────────────────────────────────────────────
 
 export type LoginFormData = z.infer<typeof loginSchema>;
@@ -102,3 +175,6 @@ export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;
 export type RoutineFormData = z.infer<typeof routineSchema>;
 export type TaskFormData = z.infer<typeof taskSchema>;
+export type HabitGoalFormData = z.infer<typeof habitGoalSchema>;
+export type HabitFormData = z.infer<typeof habitSchema>;
+export type HabitCompletionPayload = z.infer<typeof habitCompletionSchema>;

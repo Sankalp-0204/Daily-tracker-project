@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task } from "@/types";
+import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task, Habit, TodayHabit } from "@/types";
 
 // ─── Type alias for the typed Supabase client ──────────────────────────────────
 type TypedClient = SupabaseClient<Database>;
@@ -166,5 +166,166 @@ export function deriveDashboardStats(
     todayTotalTasks,
     todayCompletionRate,
     currentStreak: 0, // Computed in Phase 3 analytics
+  };
+}
+
+// ─── Habits ────────────────────────────────────────────────────────────────────
+
+/**
+ * Fetches all active, unarchived habits for the user.
+ */
+export async function getUserHabits(
+  supabase: TypedClient,
+  userId?: string
+): Promise<ApiResponse<Habit[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("habits")
+    .select("*")
+    .eq("user_id", activeUserId)
+    .eq("is_active", true)
+    .eq("is_archived", false)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+
+/**
+ * Fetches archived habits for the user.
+ */
+export async function getArchivedHabits(
+  supabase: TypedClient,
+  userId?: string
+): Promise<ApiResponse<Habit[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("habits")
+    .select("*")
+    .eq("user_id", activeUserId)
+    .eq("is_archived", true)
+    .order("updated_at", { ascending: false });
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+
+// ─── Today's Habits with Completion ──────────────────────────────────────────
+
+/**
+ * Fetches today's active habits with their completion status for the day.
+ * Returns enriched TodayHabit objects.
+ */
+export async function getTodayHabits(
+  supabase: TypedClient,
+  userId?: string
+): Promise<ApiResponse<TodayHabit[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+
+  // Fetch habits + today's completion in one join
+  // Note: Since we only want today's completion, we filter the join.
+  // Supabase/PostgREST syntax for filtering joined tables: habit_completions(id, count, date, notes) ...eq(date)
+  const { data: habitsData, error: habitsError } = await supabase
+    .from("habits")
+    .select(`
+      *,
+      habit_completions (
+        *
+      )
+    `)
+    .eq("user_id", activeUserId)
+    .eq("is_active", true)
+    .eq("is_archived", false)
+    .eq("habit_completions.date", today)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (habitsError) {
+    return { data: null, error: { message: habitsError.message } };
+  }
+  
+  // Need to cast to handle the joined table
+  type HabitJoin = Habit & {
+    habit_completions: any[];
+  };
+
+  const todayHabits: TodayHabit[] = ((habitsData as unknown as HabitJoin[]) ?? []).map((habit) => {
+    // Because of the .eq("habit_completions.date", today) filter, 
+    // habit_completions will either be empty or have 1 record.
+    const todayCompletion = habit.habit_completions && habit.habit_completions.length > 0 
+      ? habit.habit_completions[0] 
+      : null;
+      
+    const todayCount = todayCompletion ? todayCompletion.count : 0;
+    const target = (habit.goal as any).target || 1;
+    const isCompleted = todayCount >= target;
+    const completionRate = Math.min(100, Math.round((todayCount / target) * 100));
+
+    // Remove the raw joined array from the result
+    const { habit_completions: _raw, ...habitBase } = habit;
+
+    return {
+      ...habitBase,
+      todayCompletion,
+      todayCount,
+      isCompleted,
+      completionRate,
+    } as TodayHabit;
+  });
+
+  return { data: todayHabits, error: null };
+}
+
+// ─── Dashboard Habit Stats ───────────────────────────────────────────────────
+
+export interface DashboardHabitStats {
+  totalActiveHabits: number;
+  habitsCompletedToday: number;
+  todayHabitCompletionRate: number;
+}
+
+export function deriveDashboardHabitStats(
+  todayHabits: TodayHabit[]
+): DashboardHabitStats {
+  const totalActiveHabits = todayHabits.length;
+  const habitsCompletedToday = todayHabits.filter((h) => h.isCompleted).length;
+  const todayHabitCompletionRate =
+    totalActiveHabits > 0
+      ? Math.round((habitsCompletedToday / totalActiveHabits) * 100)
+      : 0;
+
+  return {
+    totalActiveHabits,
+    habitsCompletedToday,
+    todayHabitCompletionRate,
   };
 }

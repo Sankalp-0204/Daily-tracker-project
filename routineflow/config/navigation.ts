@@ -4,6 +4,7 @@ import {
   CheckSquare,
   BarChart3,
   Settings,
+  Star,
   type LucideIcon,
 } from "lucide-react";
 
@@ -42,6 +43,12 @@ export const dashboardNav: NavSection[] = [
         href: "/dashboard/tasks",
         icon: CheckSquare,
         description: "Today's tasks",
+      },
+      {
+        label: "Habits",
+        href: "/dashboard/habits",
+        icon: Star,
+        description: "Daily habit tracking",
       },
       {
         label: "Analytics",

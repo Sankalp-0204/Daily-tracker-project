@@ -3,7 +3,7 @@
  * Import types from here rather than directly from individual files.
  *
  * @example
- *   import type { ApiResponse, Database } from "@/types";
+ *   import type { ApiResponse, Database, TodayHabit } from "@/types";
  */
 
 export type {
@@ -19,10 +19,16 @@ export type {
   Routine,
   Task,
   Completion,
+  Habit,
+  HabitCompletion,
   // Enriched types
   RoutineWithTasks,
   TaskWithCompletions,
   TodayRoutine,
+  TodayHabit,
+  // Habit goal model
+  HabitGoal,
+  HabitGoalType,
 } from "./database.types";
 
 export type {
