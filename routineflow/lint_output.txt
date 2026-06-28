@@ -1,0 +1,157 @@
+﻿
+> routineflow@0.1.0 lint
+> eslint
+
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\analytics\client.tsx
+  33:5  error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\analytics\client.tsx:33:5
+  31 |
+  32 |   useEffect(() => {
+> 33 |     setIsPending(false);
+     |     ^^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  34 |   }, [range, data]);
+  35 |
+  36 |   return (  react-hooks/set-state-in-effect
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\analytics\page.tsx
+   92:9  warning  'finalData' is assigned a value but never used      @typescript-eslint/no-unused-vars
+  100:9  warning  'assembledData' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\habits\client.tsx
+  68:14  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\history\client.tsx
+   3:29  warning  'useEffect' is defined but never used     @typescript-eslint/no-unused-vars
+  19:33  warning  'initialMonth' is defined but never used  @typescript-eslint/no-unused-vars
+  94:43  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\(dashboard)\dashboard\journal\[date]\page.tsx
+  3:10  warning  'format' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\app\api\achievements\route.ts
+  25:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\api\goals\[id]\route.ts
+   3:22  warning  'archiveGoal' is defined but never used   @typescript-eslint/no-unused-vars
+  39:19  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+  65:19  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\api\goals\route.ts
+  34:19  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\api\habits\[id]\archive\route.ts
+  38:12  warning  'err' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\app\api\habits\[id]\route.ts
+  37:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\api\habits\completions\route.ts
+  35:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\app\api\habits\route.ts
+  49:17  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\components\achievements\AchievementCard.tsx
+   3:10  warning  'motion' is defined but never used                                                                                   @typescript-eslint/no-unused-vars
+  25:3   error    Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free  @typescript-eslint/ban-ts-comment
+
+D:\Daily tracker project\routineflow\components\achievements\AchievementGrid.tsx
+  7:16  warning  'TabsContent' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\analytics\HeatmapCalendar.tsx
+   4:59  warning  'getDay' is defined but never used     @typescript-eslint/no-unused-vars
+   4:67  warning  'isSameDay' is defined but never used  @typescript-eslint/no-unused-vars
+  26:24  warning  'i' is defined but never used          @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\dashboard\DashboardHabits.tsx
+   4:10  warning  'Plus' is defined but never used                                 @typescript-eslint/no-unused-vars
+  17:16  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+  32:20  warning  'habit' is defined but never used                                @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\dashboard\DashboardStreak.tsx
+  36:20  error  `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`  react/no-unescaped-entities
+
+D:\Daily tracker project\routineflow\components\goals\GoalCard.tsx
+  10:3  warning  'CheckCircle2' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\goals\GoalForm.tsx
+  23:40  warning  'goal_period' is defined but never used      @typescript-eslint/no-unused-vars
+  23:53  warning  'goal_track_type' is defined but never used  @typescript-eslint/no-unused-vars
+  59:21  error    Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+  74:43  error    Unexpected any. Specify a different type     @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\components\goals\GoalsList.tsx
+  4:27  warning  'motion' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\habits\ArchivedHabitsList.tsx
+  32:14  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+  48:14  warning  'error' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\components\habits\HabitCard.tsx
+   3:10  warning  'useState' is defined but never used      @typescript-eslint/no-unused-vars
+  39:41  error    Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\components\habits\HabitForm.tsx
+   53:41  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+   71:9   warning  'category' is assigned a value but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           @typescript-eslint/no-unused-vars
+   71:20  warning  Compilation Skipped: Use of incompatible library
+
+This API returns functions which cannot be memoized without leading to stale UI. To prevent this, by default React Compiler will skip memoizing this component/hook. However, you may see issues if values from this API are passed to other components/hooks that are memoized.
+
+D:\Daily tracker project\routineflow\components\habits\HabitForm.tsx:71:20
+  69 |   });
+  70 |
+> 71 |   const category = form.watch("category");
+     |                    ^^^^ React Hook Form's `useForm()` API returns a `watch()` function which cannot be memoized safely.
+  72 |   const goalType = form.watch("goal.type");
+  73 |
+  74 |   // Handle category change to auto-fill defaults  react-hooks/incompatible-library
+   76:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  101:8   error    Use "@ts-expect-error" instead of "@ts-ignore", as "@ts-ignore" will do nothing if the following line is error-free                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     @typescript-eslint/ban-ts-comment
+  106:36  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  122:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  149:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  184:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  219:42  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  237:42  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  256:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  273:54  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  299:38  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  345:36  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+  354:19  error    `'` can be escaped with `&apos;`, `&lsquo;`, `&#39;`, `&rsquo;`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         react/no-unescaped-entities
+  363:36  error    Unexpected any. Specify a different type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                @typescript-eslint/no-explicit-any
+
+D:\Daily tracker project\routineflow\components\history\DayDetailsPanel.tsx
+  7:39  warning  'CardContent' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\lib\goals\engine.ts
+  1:20  warning  'isAfter' is defined but never used   @typescript-eslint/no-unused-vars
+  1:51  warning  'endOfDay' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\lib\streak\engine.ts
+  1:41  warning  'isSameWeek' is defined but never used   @typescript-eslint/no-unused-vars
+  1:53  warning  'isSameMonth' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\lib\supabase\habit-actions.ts
+  2:73  warning  'Json' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\lib\supabase\queries.ts
+  333:32  warning  '_raw' is assigned a value but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\types\achievements.types.ts
+  1:15  warning  'UserAchievement' is defined but never used  @typescript-eslint/no-unused-vars
+
+D:\Daily tracker project\routineflow\types\supabase.extended.ts
+  1:52  warning  'HabitGoal' is defined but never used      @typescript-eslint/no-unused-vars
+  1:63  warning  'HabitGoalType' is defined but never used  @typescript-eslint/no-unused-vars
+
+Γ£û 64 problems (30 errors, 34 warnings)
+

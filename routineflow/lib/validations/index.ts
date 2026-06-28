@@ -178,3 +178,62 @@ export type TaskFormData = z.infer<typeof taskSchema>;
 export type HabitGoalFormData = z.infer<typeof habitGoalSchema>;
 export type HabitFormData = z.infer<typeof habitSchema>;
 export type HabitCompletionPayload = z.infer<typeof habitCompletionSchema>;
+
+// ─── Journal Schema ────────────────────────────────────────────────────────────────
+
+const JOURNAL_MOODS = [
+  "amazing", "happy", "calm", "neutral", "sad", "stressed", "exhausted",
+] as const;
+
+export const journalSchema = z.object({
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be in YYYY-MM-DD format"),
+  title: z
+    .string()
+    .max(200, "Title must be 200 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+  content: z
+    .string()
+    .max(10000, "Content must be 10,000 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+  mood: z.enum(JOURNAL_MOODS).nullable().optional(),
+  energy_level: z
+    .number()
+    .int()
+    .min(1)
+    .max(5)
+    .nullable()
+    .optional(),
+  productivity_score: z
+    .number()
+    .int()
+    .min(1)
+    .max(10)
+    .nullable()
+    .optional(),
+  gratitude: z
+    .string()
+    .max(2000, "Gratitude must be 2,000 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+  wins: z
+    .string()
+    .max(2000, "Wins must be 2,000 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+  challenges: z
+    .string()
+    .max(2000, "Challenges must be 2,000 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+  tomorrow_focus: z
+    .string()
+    .max(2000, "Tomorrow's focus must be 2,000 characters or fewer")
+    .optional()
+    .or(z.literal("")),
+});
+
+export type JournalFormData = z.infer<typeof journalSchema>;

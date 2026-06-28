@@ -15,6 +15,7 @@ import {
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { JOURNAL_MOOD_MAP } from "@/lib/constants"
 import type { HistoryDayStats } from "@/types"
 
 interface HistoryCalendarProps {
@@ -181,9 +182,15 @@ export function HistoryCalendar({
                   </div>
                 ) : null}
 
-                {/* Journal Placeholder Indicator */}
+                {/* Journal Indicator */}
                 {stats?.hasJournal && (
-                  <BookOpen className="h-3 w-3 text-blue-500/70" />
+                  stats.journalMood && JOURNAL_MOOD_MAP[stats.journalMood] ? (
+                    <span className="text-[10px] leading-none" aria-label={`Mood: ${JOURNAL_MOOD_MAP[stats.journalMood].label}`}>
+                      {JOURNAL_MOOD_MAP[stats.journalMood].emoji}
+                    </span>
+                  ) : (
+                    <BookOpen className="h-3 w-3 text-blue-500/70" />
+                  )
                 )}
               </div>
             </button>

@@ -30,7 +30,7 @@ export function TodayHabitsList({
     setHabits((current) =>
       current.map((h) => {
         if (h.id === habit.id) {
-          const target = (h.goal as any).target || 1;
+          const target = (h.goal as unknown as { target?: number }).target || 1;
           return {
             ...h,
             todayCount: newCount,
@@ -58,7 +58,7 @@ export function TodayHabitsList({
 
       if (!response.ok) throw new Error("Failed to update habit completion");
       router.refresh(); // Sync server state (dashboard stats)
-    } catch (error) {
+    } catch {
       toast.error("Failed to update habit");
       setHabits(prevHabits); // Rollback
     } finally {
@@ -79,7 +79,7 @@ export function TodayHabitsList({
       setHabits((current) => current.filter((h) => h.id !== habit.id));
       toast.success("Habit archived");
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Failed to archive habit");
     }
   };
@@ -95,7 +95,7 @@ export function TodayHabitsList({
       setHabits((current) => current.filter((h) => h.id !== habit.id));
       toast.success("Habit deleted");
       router.refresh();
-    } catch (error) {
+    } catch {
       toast.error("Failed to delete habit");
     }
   };

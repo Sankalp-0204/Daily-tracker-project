@@ -8,12 +8,21 @@
 
 export type {
   // Database
-  Database,
   Json,
+} from "./database.types";
+
+export type {
+  // Database
+  Database,
   Tables,
   TablesInsert,
   TablesUpdate,
+  goal_period,
+  goal_track_type,
   Enums,
+} from "./supabase.extended";
+
+export type {
   // Row aliases
   Profile,
   Routine,
@@ -21,11 +30,20 @@ export type {
   Completion,
   Habit,
   HabitCompletion,
+  JournalEntry,
+  Goal,
+  GoalHabit,
+  UserAchievement,
   // Enriched types
   RoutineWithTasks,
   TaskWithCompletions,
   TodayRoutine,
   TodayHabit,
+  // Habit goal model
+  JournalMood,
+} from "./supabase.extended";
+
+export type {
   // Habit goal model
   HabitGoal,
   HabitGoalType,
@@ -52,3 +70,26 @@ export type {
   LoadingState,
   Theme,
 } from "./api.types";
+
+export type {
+  OverviewStats,
+  HabitPerformance,
+  HabitAnalytics,
+  TimeSeriesDataPoint,
+  JournalAnalytics,
+  AnalyticsData,
+} from "./analytics.types";
+
+export type {
+  GoalWithHabits,
+  GoalProgress,
+  GoalWithProgress,
+  StreakData,
+} from "./goals.types";
+
+export type {
+  AchievementCategory,
+  AchievementContext,
+  AchievementDefinition,
+  UnlockedAchievement,
+} from "./achievements.types";

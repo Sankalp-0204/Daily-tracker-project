@@ -5,11 +5,20 @@ import {
   getTodayRoutines,
   deriveDashboardStats,
   getTodayHabits,
+  getUserGoals,
+  getAllUserAnalyticsData,
 } from "@/lib/supabase/queries";
+import { calculateGoalsProgress } from "@/lib/goals/engine";
+import { calculateStreakData } from "@/lib/streak/engine";
+import { generateAnalyticsData } from "@/lib/analytics/core";
+import { subYears } from "date-fns";
 import { PageHeader } from "@/components/common/PageHeader";
 import { DashboardStatsGrid } from "@/components/dashboard/DashboardStats";
 import { TodayRoutines } from "@/components/dashboard/TodayRoutines";
 import { DashboardHabits } from "@/components/dashboard/DashboardHabits";
+import { DashboardJournal } from "@/components/dashboard/DashboardJournal";
+import { DashboardStreak } from "@/components/dashboard/DashboardStreak";
+import { DashboardGoals } from "@/components/dashboard/DashboardGoals";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/lib/constants";
 import { formatDate } from "@/lib/utils";
@@ -41,14 +50,39 @@ export default async function DashboardPage() {
   }
 
   // Fetch today's data concurrently
-  const [routinesRes, habitsRes] = await Promise.all([
+  const [
+    routinesRes, 
+    habitsRes, 
+    analyticsRes, 
+    goalsRes
+  ] = await Promise.all([
     getTodayRoutines(supabase, user.id),
     getTodayHabits(supabase, user.id),
+    getAllUserAnalyticsData(
+      supabase,
+      subYears(new Date(), 1).toISOString().split('T')[0],
+      new Date().toISOString().split('T')[0],
+      user.id
+    ),
+    getUserGoals(supabase, user.id),
   ]);
 
   const routines = routinesRes.data ?? [];
   const habits = habitsRes.data ?? [];
+  const allHabits = analyticsRes.data?.habits ?? [];
+  const completions = analyticsRes.data?.completions ?? [];
+  const goals = goalsRes.data ?? [];
+
   const stats = deriveDashboardStats(routines);
+  
+  // Calculate Streaks
+  const today = new Date();
+  const startDate = subYears(today, 1);
+  const analyticsResult = generateAnalyticsData(allHabits, completions, [], startDate, today);
+  const streakData = calculateStreakData(analyticsResult.timeSeries);
+
+  // Calculate Goals progress
+  const goalsWithProgress = calculateGoalsProgress(goals, completions);
 
   const firstName =
     (user.user_metadata?.full_name as string | undefined)
@@ -75,8 +109,17 @@ export default async function DashboardPage() {
       {/* Stat cards */}
       <DashboardStatsGrid stats={stats} />
 
+      <div className="grid gap-6 lg:grid-cols-4">
+        <div className="lg:col-span-1">
+          <DashboardStreak streakData={streakData} />
+        </div>
+        <div className="lg:col-span-3">
+          <DashboardGoals goals={goalsWithProgress} />
+        </div>
+      </div>
+
       {/* Main content grid */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-3">
         {/* Today's routines */}
         <div className="rounded-xl border bg-card p-5 shadow-sm">
           {routinesRes.error ? (
@@ -97,6 +140,9 @@ export default async function DashboardPage() {
             <DashboardHabits habits={habits} />
           )}
         </div>
+        
+        {/* Today's Journal */}
+        <DashboardJournal />
       </div>
     </div>
   );

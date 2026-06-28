@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+
 import * as LucideIcons from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { TodayHabit, Habit } from "@/types";
 import { HabitProgressRing } from "./HabitProgressRing";
@@ -35,8 +36,7 @@ export function HabitCard({
   const target = habit.goal.target;
   const type = habit.goal.type;
   
-  // Dynamically resolve icon
-  const IconComponent = (LucideIcons as any)[habit.icon] || LucideIcons.Star;
+  const IconComponent = (LucideIcons[habit.icon as keyof typeof LucideIcons] || LucideIcons.Star) as LucideIcon;
 
   const handleIncrement = () => {
     if (isUpdating || !onCompletionToggle || !isToday) return;

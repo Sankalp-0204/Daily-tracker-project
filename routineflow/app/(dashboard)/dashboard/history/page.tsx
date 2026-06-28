@@ -1,6 +1,6 @@
 import { createClient } from "@/lib/supabase/server"
 import { HistoryClient } from "./client"
-import { getAllUserHabits, getHabitCompletionsByDateRange } from "@/lib/supabase/queries"
+import { getAllUserHabits, getHabitCompletionsByDateRange, getJournalByDateRange } from "@/lib/supabase/queries"
 import { format, parseISO, startOfMonth, endOfMonth, isValid } from "date-fns"
 
 export default async function HistoryPage({
@@ -23,14 +23,15 @@ export default async function HistoryPage({
   const startStr = format(startOfMonth(targetDate), "yyyy-MM-dd")
   const endStr = format(endOfMonth(targetDate), "yyyy-MM-dd")
 
-  const [habitsRes, completionsRes] = await Promise.all([
+  const [habitsRes, completionsRes, journalsRes] = await Promise.all([
     getAllUserHabits(supabase),
     getHabitCompletionsByDateRange(supabase, startStr, endStr),
+    getJournalByDateRange(supabase, startStr, endStr),
   ])
 
   const habits = habitsRes.data || []
   const completions = completionsRes.data || []
-  const initialMonth = format(targetDate, "yyyy-MM")
+  const journals = journalsRes.data || []
 
   return (
     <div className="flex flex-col h-full space-y-6 max-w-7xl mx-auto w-full">
@@ -41,9 +42,9 @@ export default async function HistoryPage({
         </p>
       </div>
       <HistoryClient
-        initialMonth={initialMonth}
         habits={habits}
         completions={completions}
+        journals={journals}
       />
     </div>
   )

@@ -1,21 +1,21 @@
 "use client"
 
-import { useState, useMemo, useEffect } from "react"
+import { useState, useMemo } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { format, parseISO, startOfMonth, endOfMonth, eachDayOfInterval, isAfter, startOfDay } from "date-fns"
 import { HistoryCalendar } from "@/components/history/HistoryCalendar"
 import { DayDetailsPanel } from "@/components/history/DayDetailsPanel"
 import { HistoryStats } from "@/components/history/HistoryStats"
 import { HistoryFilters, FilterState } from "@/components/history/HistoryFilters"
-import type { Habit, HabitCompletion, HistoryDayStats, TimelineEvent } from "@/types"
+import type { Habit, HabitCompletion, HistoryDayStats, TimelineEvent, JournalEntry } from "@/types"
 
 interface HistoryClientProps {
-  initialMonth: string // YYYY-MM
   habits: Habit[]
   completions: HabitCompletion[]
+  journals: Pick<JournalEntry, "date" | "mood" | "title">[]
 }
 
-export function HistoryClient({ initialMonth, habits, completions }: HistoryClientProps) {
+export function HistoryClient({ habits, completions, journals }: HistoryClientProps) {
   const router = useRouter()
   const searchParams = useSearchParams()
 
@@ -90,7 +90,7 @@ export function HistoryClient({ initialMonth, habits, completions }: HistoryClie
 
             // Did they complete it?
             const comp = completions.find(c => c.habit_id === habit.id && c.date === dateStr)
-            const target = (habit.goal as any)?.target || 1
+            const target = (habit.goal as { target?: number })?.target || 1
             const isCompleted = comp ? comp.count >= target : false
 
             if (isCompleted) {
@@ -138,6 +138,8 @@ export function HistoryClient({ initialMonth, habits, completions }: HistoryClie
         currentStreak = 0
       }
 
+      const journalEntry = journals.find((j) => j.date === dateStr)
+
       dayStatsMap[dateStr] = {
         date: dateStr,
         totalExpected: expectedCount,
@@ -146,7 +148,9 @@ export function HistoryClient({ initialMonth, habits, completions }: HistoryClie
         completionRate,
         isFuture,
         isToday: isDayToday,
-        hasJournal: false, // Placeholder
+        hasJournal: !!journalEntry,
+        journalMood: journalEntry?.mood ?? null,
+        journalTitle: journalEntry?.title ?? null,
       }
 
       eventsMap[dateStr] = dayEvents
@@ -165,7 +169,7 @@ export function HistoryClient({ initialMonth, habits, completions }: HistoryClie
       },
       selectedEvents: eventsMap[format(selectedDate, "yyyy-MM-dd")] || [],
     }
-  }, [currentMonth, habits, completions, filters, selectedDate])
+  }, [currentMonth, habits, completions, journals, filters, selectedDate])
 
   return (
     <div className="space-y-6">

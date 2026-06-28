@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { TodayHabitsList } from "@/components/habits/TodayHabitsList";
 import type { TodayHabit } from "@/types";
@@ -14,7 +14,7 @@ export function DashboardHabits({ habits }: { habits: TodayHabit[] }) {
     <div className="flex h-full flex-col gap-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold text-foreground">
-          Today's Habits
+          Today&apos;s Habits
         </h3>
         <Button
           variant="ghost"
@@ -29,7 +29,7 @@ export function DashboardHabits({ habits }: { habits: TodayHabit[] }) {
       <div className="flex-1 overflow-y-auto">
         <TodayHabitsList
           initialHabits={habits}
-          onEdit={(habit) => {
+          onEdit={() => {
             // Edit from dashboard redirects to habits page
             router.push(ROUTES.HABITS);
           }}

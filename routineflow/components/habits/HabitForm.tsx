@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as LucideIcons from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import {
   Form,
   FormControl,
@@ -50,7 +51,7 @@ export function HabitForm({
   const defaultValues: HabitFormData = {
     title: initialData?.title || "",
     description: initialData?.description || "",
-    category: (initialData?.category as any) || "personal",
+    category: (initialData?.category as HabitFormData["category"]) || "personal",
     icon: initialData?.icon || "star",
     color: initialData?.color || "#6d28d9",
     priority: initialData?.priority || "medium",
@@ -63,17 +64,20 @@ export function HabitForm({
   };
 
   const form = useForm<HabitFormData>({
-    // @ts-expect-error Type instantiation is excessively deep
+    // @ts-expect-error @hookform/resolvers@5.x re-imports react-hook-form types through
+    // zod/v3 and zod/v4/core sub-paths, causing TypeScript to treat Resolver as two
+    // unrelated nominal types (TS2719). Only one react-hook-form@7.80.0 is installed;
+    // this is a type-only issue with no runtime effect.
     resolver: zodResolver(habitSchema),
     defaultValues,
   });
 
-  const category = form.watch("category");
+
   const goalType = form.watch("goal.type");
 
   // Handle category change to auto-fill defaults
   const handleCategoryChange = (val: string) => {
-    form.setValue("category", val as any);
+    form.setValue("category", val as HabitFormData["category"]);
     if (!initialData) {
       const defaults = HABIT_CATEGORY_DEFAULTS[val as keyof typeof HABIT_CATEGORY_DEFAULTS];
       if (defaults) {
@@ -98,11 +102,13 @@ export function HabitForm({
 
   return (
     <Form {...form}>
-      {/* @ts-ignore */}
+
+      {/* @ts-expect-error form submission inference issue */}
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         
         {/* Title */}
         <FormField
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           control={form.control as any}
           name="title"
           render={({ field }) => (
@@ -119,6 +125,7 @@ export function HabitForm({
         {/* Category & Priority */}
         <div className="grid grid-cols-2 gap-4">
           <FormField
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             control={form.control as any}
             name="category"
             render={({ field }) => (
@@ -146,6 +153,7 @@ export function HabitForm({
             )}
           />
           <FormField
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             control={form.control as any}
             name="priority"
             render={({ field }) => (
@@ -181,6 +189,7 @@ export function HabitForm({
           <h4 className="font-medium text-sm">Goal Settings</h4>
           
           <FormField
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             control={form.control as any}
             name="goal.type"
             render={({ field }) => (
@@ -216,6 +225,7 @@ export function HabitForm({
           {goalType !== "binary" && (
             <div className="grid grid-cols-2 gap-4">
               <FormField
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 control={form.control as any}
                 name="goal.target"
                 render={({ field }) => (
@@ -234,6 +244,7 @@ export function HabitForm({
                 )}
               />
               <FormField
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 control={form.control as any}
                 name="goal.unit"
                 render={({ field }) => (
@@ -253,6 +264,7 @@ export function HabitForm({
         {/* Icon & Color */}
         <div className="grid grid-cols-2 gap-4">
           <FormField
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             control={form.control as any}
             name="icon"
             render={({ field }) => (
@@ -270,7 +282,7 @@ export function HabitForm({
                   <SelectContent className="max-h-60">
                     <div className="grid grid-cols-5 gap-2 p-2">
                       {HABIT_ICON_NAMES.map((iconName) => {
-                        const Icon = (LucideIcons as any)[iconName] || LucideIcons.Star;
+                        const Icon = (LucideIcons[iconName as keyof typeof LucideIcons] || LucideIcons.Star) as LucideIcon;
                         return (
                           <div
                             key={iconName}
@@ -296,6 +308,7 @@ export function HabitForm({
           />
 
           <FormField
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             control={form.control as any}
             name="color"
             render={({ field }) => (
@@ -342,6 +355,7 @@ export function HabitForm({
 
         {/* Reminder */}
         <FormField
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           control={form.control as any}
           name="reminder_time"
           render={({ field }) => (
@@ -351,7 +365,7 @@ export function HabitForm({
                 <Input type="time" {...field} value={field.value || ""} />
               </FormControl>
               <FormDescription>
-                We'll display this on your habit card. Notifications coming soon.
+                We&apos;ll display this on your habit card. Notifications coming soon.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -360,6 +374,7 @@ export function HabitForm({
 
         {/* Description */}
         <FormField
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
           control={form.control as any}
           name="description"
           render={({ field }) => (

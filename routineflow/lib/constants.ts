@@ -15,6 +15,8 @@ export const ROUTES = {
   ROUTINES: "/dashboard/routines",
   TASKS: "/dashboard/tasks",
   HABITS: "/dashboard/habits",
+  HISTORY: "/dashboard/history",
+  JOURNAL: "/dashboard/journal",
   ANALYTICS: "/dashboard/analytics",
   SETTINGS: "/dashboard/settings",
 } as const;
@@ -214,3 +216,28 @@ export const GOAL_UNIT_SUGGESTIONS = {
   count: ["glasses", "pages", "reps", "sets", "cups", "meals", "servings", "items", "steps", "km"],
   duration: ["minutes", "hours"],
 } as const;
+
+// ─── Journal Moods ────────────────────────────────────────────────────────────────
+
+import type { JournalMood } from "@/types";
+
+export interface JournalMoodMeta {
+  key: JournalMood;
+  emoji: string;
+  label: string;
+  color: string; // Tailwind color class for bg
+}
+
+export const JOURNAL_MOODS: JournalMoodMeta[] = [
+  { key: "amazing",   emoji: "😁", label: "Amazing",   color: "bg-emerald-500" },
+  { key: "happy",     emoji: "😊", label: "Happy",     color: "bg-green-500" },
+  { key: "calm",      emoji: "😌", label: "Calm",      color: "bg-sky-500" },
+  { key: "neutral",   emoji: "😐", label: "Neutral",   color: "bg-slate-500" },
+  { key: "sad",       emoji: "😔", label: "Sad",       color: "bg-blue-500" },
+  { key: "stressed",  emoji: "😫", label: "Stressed",  color: "bg-orange-500" },
+  { key: "exhausted", emoji: "😴", label: "Exhausted", color: "bg-rose-500" },
+];
+
+export const JOURNAL_MOOD_MAP = Object.fromEntries(
+  JOURNAL_MOODS.map((m) => [m.key, m])
+) as Record<JournalMood, JournalMoodMeta>;

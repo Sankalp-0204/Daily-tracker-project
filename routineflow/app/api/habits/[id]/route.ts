@@ -34,9 +34,9 @@ export async function PATCH(
     }
 
     return NextResponse.json(data);
-  } catch (err: any) {
-    if (err.name === "ZodError") {
-      return NextResponse.json({ error: err.issues }, { status: 400 });
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "ZodError") {
+      return NextResponse.json({ error: (err as { issues?: unknown }).issues }, { status: 400 });
     }
     return NextResponse.json(
       { error: "Internal Server Error" },

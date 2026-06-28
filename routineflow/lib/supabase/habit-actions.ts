@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Habit, ApiResponse, TablesInsert, TablesUpdate } from "@/types";
+import type { Database, Habit, ApiResponse, TablesInsert, TablesUpdate, Json } from "@/types";
 import type { HabitFormData } from "@/lib/validations";
 
 type TypedClient = SupabaseClient<Database>;
@@ -11,7 +11,7 @@ export async function createHabit(
   userId: string,
   data: HabitFormData
 ): Promise<ApiResponse<Habit>> {
-  const { data: inserted, error } = await (supabase as any)
+  const { data: inserted, error } = await supabase
     .from("habits")
     .insert({
       user_id: userId,
@@ -21,11 +21,11 @@ export async function createHabit(
       color: data.color,
       category: data.category,
       priority: data.priority,
-      goal: data.goal as any,
+      goal: data.goal,
       reminder_time: data.reminder_time || null,
       is_active: true,
       is_archived: false,
-    } as TablesInsert<"habits">)
+    } satisfies TablesInsert<"habits">)
     .select()
     .single();
 
@@ -41,14 +41,18 @@ export async function updateHabit(
   userId: string,
   data: Partial<HabitFormData>
 ): Promise<ApiResponse<Habit>> {
-  const { data: updated, error } = await (supabase as any)
+  const { data: updated, error } = await supabase
     .from("habits")
     .update({
-      ...data,
-      goal: data.goal ? (data.goal as any) : undefined,
+      goal: data.goal ?? undefined,
+      title: data.title,
       description: data.description === "" ? null : data.description,
+      icon: data.icon,
+      color: data.color,
+      category: data.category,
+      priority: data.priority,
       reminder_time: data.reminder_time === "" ? null : data.reminder_time,
-    } as TablesUpdate<"habits">)
+    })
     .eq("id", id)
     .eq("user_id", userId)
     .select()
@@ -65,7 +69,7 @@ export async function deleteHabit(
   id: string,
   userId: string
 ): Promise<ApiResponse<{ success: boolean }>> {
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("habits")
     .delete()
     .eq("id", id)
@@ -82,7 +86,7 @@ export async function archiveHabit(
   id: string,
   userId: string
 ): Promise<ApiResponse<Habit>> {
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("habits")
     .update({ 
       is_archived: true, 
@@ -103,7 +107,7 @@ export async function restoreHabit(
   id: string,
   userId: string
 ): Promise<ApiResponse<Habit>> {
-  const { data, error } = await (supabase as any)
+  const { data, error } = await supabase
     .from("habits")
     .update({ 
       is_archived: false, 
@@ -136,7 +140,7 @@ export async function toggleHabitCompletion(
 ): Promise<ApiResponse<{ success: boolean }>> {
   if (count <= 0) {
     // Delete the completion record for this date
-    const { error } = await (supabase as any)
+    const { error } = await supabase
       .from("habit_completions")
       .delete()
       .eq("habit_id", habitId)
@@ -148,7 +152,7 @@ export async function toggleHabitCompletion(
   }
 
   // Upsert the completion record
-  const { error } = await (supabase as any)
+  const { error } = await supabase
     .from("habit_completions")
     .upsert(
       {

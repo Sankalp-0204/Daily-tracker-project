@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task, Habit, HabitCompletion, TodayHabit } from "@/types";
+import type { Database, Profile, Routine, TodayRoutine, ApiResponse, Task, Habit, HabitCompletion, TodayHabit, JournalEntry, UserAchievement } from "@/types";
+import type { GoalWithHabits } from "@/types/goals.types";
 
 // ─── Type alias for the typed Supabase client ──────────────────────────────────
 type TypedClient = SupabaseClient<Database>;
@@ -26,6 +27,44 @@ export async function getUserProfile(
     .select("*")
     .eq("id", user.id)
     .single();
+
+  if (error) return { data: null, error: { message: error.message, code: error.code } };
+  return { data, error: null };
+}
+
+// ─── Goals ─────────────────────────────────────────────────────────────────────
+
+export async function getUserGoals(
+  supabase: TypedClient,
+  userId: string
+): Promise<ApiResponse<GoalWithHabits[]>> {
+  const { data, error } = await supabase
+    .from("goals")
+    .select(`
+      *,
+      goal_habits (
+        *,
+        habit:habits (*)
+      )
+    `)
+    .eq("user_id", userId)
+    .is("deleted_at", null)
+    .order("created_at", { ascending: false });
+
+  if (error) return { data: null, error: { message: error.message, code: error.code } };
+  return { data: data as unknown as GoalWithHabits[], error: null };
+}
+
+// ─── Achievements ──────────────────────────────────────────────────────────────
+
+export async function getUserAchievements(
+  supabase: TypedClient,
+  userId: string
+): Promise<ApiResponse<UserAchievement[]>> {
+  const { data, error } = await supabase
+    .from("user_achievements")
+    .select("*")
+    .eq("user_id", userId);
 
   if (error) return { data: null, error: { message: error.message, code: error.code } };
   return { data, error: null };
@@ -275,7 +314,7 @@ export async function getTodayHabits(
   
   // Need to cast to handle the joined table
   type HabitJoin = Habit & {
-    habit_completions: any[];
+    habit_completions: HabitCompletion[];
   };
 
   const todayHabits: TodayHabit[] = ((habitsData as unknown as HabitJoin[]) ?? []).map((habit) => {
@@ -286,7 +325,7 @@ export async function getTodayHabits(
       : null;
       
     const todayCount = todayCompletion ? todayCompletion.count : 0;
-    const target = (habit.goal as any).target || 1;
+    const target = (habit.goal as unknown as { target?: number }).target || 1;
     const isCompleted = todayCount >= target;
     const completionRate = Math.min(100, Math.round((todayCount / target) * 100));
 
@@ -389,5 +428,148 @@ export async function getHabitCompletionsByDateRange(
 
   if (error) return { data: null, error: { message: error.message } };
   return { data: data ?? [], error: null };
+}
+
+// ─── Journal ───────────────────────────────────────────────────────────────────
+
+/**
+ * Fetches the journal entry for a specific date.
+ */
+export async function getJournalEntry(
+  supabase: TypedClient,
+  date: string, // YYYY-MM-DD
+  userId?: string
+): Promise<ApiResponse<JournalEntry | null>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select("*")
+    .eq("user_id", activeUserId)
+    .eq("date", date)
+    .maybeSingle();
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? null, error: null };
+}
+
+/**
+ * Fetches all journal entries for a date range (for calendar/history view).
+ * Returns lightweight records (date + mood only) for efficiency.
+ */
+export async function getJournalByDateRange(
+  supabase: TypedClient,
+  startDate: string,
+  endDate: string,
+  userId?: string
+): Promise<ApiResponse<Pick<JournalEntry, "date" | "mood" | "title">[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select("date, mood, title")
+    .eq("user_id", activeUserId)
+    .gte("date", startDate)
+    .lte("date", endDate)
+    .order("date", { ascending: false });
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+
+/**
+ * Fetches recent journal entries for dashboard display.
+ */
+export async function getRecentJournalEntries(
+  supabase: TypedClient,
+  limit: number = 3,
+  userId?: string
+): Promise<ApiResponse<Pick<JournalEntry, "id" | "date" | "title" | "mood" | "created_at">[]>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const { data, error } = await supabase
+    .from("journal_entries")
+    .select("id, date, title, mood, created_at")
+    .eq("user_id", activeUserId)
+    .order("date", { ascending: false })
+    .limit(limit);
+
+  if (error) return { data: null, error: { message: error.message } };
+  return { data: data ?? [], error: null };
+}
+
+// ─── Analytics ─────────────────────────────────────────────────────────────────
+
+/**
+ * Fetches all necessary data for the analytics dashboard concurrently.
+ */
+export async function getAllUserAnalyticsData(
+  supabase: TypedClient,
+  startDate: string,
+  endDate: string,
+  userId?: string
+): Promise<ApiResponse<{
+  habits: Habit[];
+  completions: HabitCompletion[];
+  journals: Pick<JournalEntry, "date" | "mood" | "energy_level" | "productivity_score">[];
+}>> {
+  let activeUserId = userId;
+
+  if (!activeUserId) {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) return { data: null, error: { message: "Not authenticated" } };
+    activeUserId = user.id;
+  }
+
+  const [habitsRes, completionsRes, journalsRes] = await Promise.all([
+    supabase
+      .from("habits")
+      .select("*")
+      .eq("user_id", activeUserId)
+      .order("sort_order", { ascending: true }),
+    supabase
+      .from("habit_completions")
+      .select("*")
+      .eq("user_id", activeUserId)
+      .gte("date", startDate)
+      .lte("date", endDate),
+    supabase
+      .from("journal_entries")
+      .select("date, mood, energy_level, productivity_score")
+      .eq("user_id", activeUserId)
+      .gte("date", startDate)
+      .lte("date", endDate)
+  ]);
+
+  if (habitsRes.error) return { data: null, error: { message: habitsRes.error.message } };
+  if (completionsRes.error) return { data: null, error: { message: completionsRes.error.message } };
+  if (journalsRes.error) return { data: null, error: { message: journalsRes.error.message } };
+
+  return {
+    data: {
+      habits: habitsRes.data as Habit[],
+      completions: completionsRes.data as HabitCompletion[],
+      journals: journalsRes.data,
+    },
+    error: null,
+  };
 }
 

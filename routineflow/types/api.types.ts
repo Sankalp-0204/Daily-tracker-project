@@ -1,3 +1,5 @@
+import type { JournalMood } from "./supabase.extended";
+
 // ─── Generic API Response Wrappers ────────────────────────────────────────────
 
 export interface ApiSuccess<T> {
@@ -73,7 +75,9 @@ export interface HistoryDayStats {
   completionRate: number; // 0-100
   isFuture: boolean;
   isToday: boolean;
-  hasJournal: boolean; // Placeholder
+  hasJournal: boolean;
+  journalMood?: JournalMood | null;
+  journalTitle?: string | null;
 }
 
 export interface TimelineEvent {

@@ -5,6 +5,9 @@ import {
   BarChart3,
   Settings,
   Star,
+  BookOpen,
+  Target,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 
@@ -57,10 +60,28 @@ export const dashboardNav: NavSection[] = [
         description: "Your daily timeline",
       },
       {
+        label: "Journal",
+        href: "/dashboard/journal",
+        icon: BookOpen,
+        description: "Your daily reflections",
+      },
+      {
         label: "Analytics",
         href: "/dashboard/analytics",
         icon: BarChart3,
         description: "Progress & insights",
+      },
+      {
+        label: "Goals",
+        href: "/dashboard/goals",
+        icon: Target,
+        description: "Your targets",
+      },
+      {
+        label: "Achievements",
+        href: "/dashboard/achievements",
+        icon: Trophy,
+        description: "Your milestones",
       },
     ],
   },

@@ -1,12 +1,13 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { format } from "date-fns"
-import { CheckCircle2, CircleDashed, Clock, StickyNote, BookOpen, Smile } from "lucide-react"
+import { CheckCircle2, CircleDashed, Clock, BookOpen, Smile, ArrowRight } from "lucide-react"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
-import { cn } from "@/lib/utils"
+import { JOURNAL_MOOD_MAP } from "@/lib/constants"
 import type { HistoryDayStats, TimelineEvent } from "@/types"
 
 interface DayDetailsPanelProps {
@@ -129,22 +130,57 @@ export function DayDetailsPanel({ selectedDate, stats, events }: DayDetailsPanel
             <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
               Reflections
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="border border-dashed rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer">
-                <BookOpen className="w-6 h-6 text-muted-foreground/50" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">Journal Entry</p>
-                  <p className="text-xs text-muted-foreground">No entry for this day</p>
+            
+            {stats?.hasJournal ? (
+              <Link 
+                href={`/dashboard/journal/${stats.date}`}
+                className="block group border rounded-lg p-4 bg-muted/10 hover:bg-muted/30 transition-colors shadow-sm"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    {stats.journalMood && JOURNAL_MOOD_MAP[stats.journalMood] ? (
+                      <span className="text-2xl" aria-label={`Mood: ${JOURNAL_MOOD_MAP[stats.journalMood].label}`}>
+                        {JOURNAL_MOOD_MAP[stats.journalMood].emoji}
+                      </span>
+                    ) : (
+                      <BookOpen className="w-6 h-6 text-primary" />
+                    )}
+                    <div>
+                      <p className="font-medium">{stats.journalTitle || "Journal Entry"}</p>
+                      {stats.journalMood && (
+                        <p className="text-xs text-muted-foreground">
+                          {JOURNAL_MOOD_MAP[stats.journalMood]?.label || "Logged"}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors group-hover:translate-x-0.5" />
                 </div>
+              </Link>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Link 
+                  href={`/dashboard/journal/${format(selectedDate, "yyyy-MM-dd")}`}
+                  className="border border-dashed rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer group"
+                >
+                  <BookOpen className="w-6 h-6 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">Journal Entry</p>
+                    <p className="text-xs text-muted-foreground group-hover:text-foreground transition-colors">Write reflection</p>
+                  </div>
+                </Link>
+                <Link 
+                  href={`/dashboard/journal/${format(selectedDate, "yyyy-MM-dd")}`}
+                  className="border border-dashed rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer group"
+                >
+                  <Smile className="w-6 h-6 text-muted-foreground/50 group-hover:text-primary transition-colors" />
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium">Daily Mood</p>
+                    <p className="text-xs text-muted-foreground group-hover:text-foreground transition-colors">Log your mood</p>
+                  </div>
+                </Link>
               </div>
-              <div className="border border-dashed rounded-lg p-4 flex flex-col items-center justify-center text-center gap-2 bg-muted/10 hover:bg-muted/30 transition-colors cursor-pointer">
-                <Smile className="w-6 h-6 text-muted-foreground/50" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium">Daily Mood</p>
-                  <p className="text-xs text-muted-foreground">Not logged</p>
-                </div>
-              </div>
-            </div>
+            )}
           </section>
 
         </div>
